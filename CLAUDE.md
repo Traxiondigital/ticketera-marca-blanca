@@ -1,0 +1,57 @@
+@AGENTS.md
+
+# Plataforma de entradas marca blanca
+
+Ticketera marca blanca para productoras de fiestas y discotecas en Chile. Cada productora
+(tenant) vende con su marca y cobra directo en su cuenta de Mercado Pago; la plataforma gana
+una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
+
+## Comandos
+
+- `npm run dev` — servidor local
+- `npm run lint` · `npm run typecheck` · `npm run test` — deben pasar antes de cada commit
+- `npm run build` — build de producción
+
+## Reglas que no se rompen
+
+- **Nombre de la plataforma**: solo en `src/config/brand.ts` (`PLATFORM_NAME`). Nunca escribirlo
+  a mano en otro archivo; hay un test que lo verifica.
+- **Dinero**: CLP como enteros, siempre. Pasar por `assertClp` (`src/lib/clp.ts`) en los bordes.
+  Nada de decimales ni `float` en montos, tampoco en la base de datos.
+- **Secretos**: ninguno en el código ni en el repositorio (el repositorio es público).
+  Solo en variables de entorno; cada variable nueva se documenta en `.env.example` sin valor.
+- **Tokens de Mercado Pago**: se guardan cifrados; nunca se registran en logs ni se envían al navegador.
+- **Mercado Pago**: no asumir parámetros de memoria. Cada campo o endpoint se verifica contra la
+  documentación oficial o el SDK oficial antes de usarlo, y lo verificado se anota en `docs/mercadopago.md`.
+- **Zona horaria**: `America/Santiago` (`src/config/locale.ts`). Guardar en UTC, mostrar en hora de Chile.
+- **Idioma**: interfaz en español de Chile; código (identificadores) en inglés.
+- **Tests obligatorios** para pagos, webhooks y QR.
+- **Un commit por paso** del plan, con lint, tipos y tests en verde.
+- **No sobre-diseñar**: el MVP es solo eventos. El modelo usa "ítems vendibles" (`sellables`) para
+  poder reutilizarse después, pero no se construye nada de otros rubros.
+
+## Decisiones tomadas
+
+| Decisión | Detalle |
+|---|---|
+| Stack | Next.js (App Router) + TypeScript + Tailwind en Vercel; Supabase con RLS; Resend para correo; Vitest para tests |
+| Cobro | Split de Pagos 1:1 de Mercado Pago: OAuth por productora y Checkout Pro vía **Preferences API** con `marketplace_fee`, creando la preferencia con el access token del vendedor |
+| Comisión | 4% + IVA por defecto, configurable por productora (`fee_bps`) |
+| Cargo por servicio | Interruptor por productora: absorber o traspasar al comprador como línea "Cargo por servicio" igual a la comisión |
+| Comprador | Compra como invitado (nombre, correo, teléfono), sin cuenta; "mis entradas" con enlace mágico; entradas al portador |
+| Mesas VIP | Se vende la mesa completa y se emiten tantos QR como capacidad; sin plano |
+| Dominios | Subdominio por productora; dominio propio como opción posterior |
+| Confirmación de pago | El webhook solo avisa: el pago siempre se confirma consultando la API de Mercado Pago |
+| Devoluciones | Reparto proporcional entre productora y plataforma |
+
+## Riesgos abiertos (se resuelven en el paso 0.3, en sandbox)
+
+1. Si Split 1:1 permite pagar con tarjeta (la guía dice "dinero en cuenta"). Si no, se detiene el proyecto y se replantea.
+2. Si los webhooks de pagos creados con token del vendedor llegan a nuestra URL con nuestra firma.
+3. Plantilla exacta de la firma del webhook y host de autorización OAuth para Chile: se toman del SDK oficial y del panel.
+
+## Estado
+
+- [x] 0.1 Repo base: Next.js, lint, Vitest, configuración de marca, `.env.example`
+- [ ] 0.2 Supabase, migración base, pgTAP, CI
+- [ ] 0.3 Validación de Mercado Pago en sandbox (punto de control con el dueño del producto)
