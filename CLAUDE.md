@@ -114,6 +114,7 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 | Mesas VIP | Se vende la mesa completa y se emiten tantos QR como capacidad; sin plano |
 | Dominios | Subdominio por productora; dominio propio como opción posterior |
 | Confirmación de pago | El webhook solo avisa: el pago siempre se confirma consultando la API de Mercado Pago |
+| QR de entradas | Firma Ed25519 (`src/lib/tickets/qr.ts`): el servidor firma y el escáner verifica sin conexión con la clave pública; el código lleva id de entrada e id de evento |
 | Devoluciones | Reparto proporcional entre productora y plataforma |
 
 ## Mercado Pago
