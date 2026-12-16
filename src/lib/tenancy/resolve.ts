@@ -28,7 +28,7 @@ export async function resolveTenantBrand(key: string): Promise<TenantBrand | nul
   const supabase = createPublicClient();
   const { data, error } = await supabase
     .rpc("resolve_tenant", isCustomDomainKey(key) ? { p_hostname: key } : { p_slug: key })
-    .maybeSingle<{ id: string; slug: string; name: string; logo_url: string | null; primary_color: string }>();
+    .maybeSingle();
 
   if (error) throw new Error(`No se pudo resolver la productora: ${error.message}`);
   if (!data) return null;

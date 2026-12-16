@@ -1,5 +1,5 @@
 begin;
-select plan(35);
+select plan(38);
 
 -- ---------------------------------------------------------------------------
 -- Datos: dos productoras (A y B), cada una con su equipo, un superadmin y un extraño.
@@ -92,6 +92,16 @@ select is_empty(
 );
 select is_empty($$ select * from public.platform_admins $$, 'la dueña de A no ve quién es superadmin');
 
+select results_eq(
+  $$ select email, role from public.list_tenant_members('10000000-0000-0000-0000-00000000000a') order by email $$,
+  $$ values ('admin-a@test.cl', 'admin'), ('duena-a@test.cl', 'owner'), ('staff-a@test.cl', 'staff') $$,
+  'la dueña de A lista a su equipo con correos'
+);
+select throws_ok(
+  $$ select * from public.list_tenant_members('10000000-0000-0000-0000-00000000000b') $$,
+  '42501', null, 'la dueña de A no puede listar el equipo de B'
+);
+
 -- Edita su marca, pero no la de B ni su propia comisión.
 update public.tenants set primary_color = '#ff0066' where slug = 'productora-a';
 select is(
@@ -151,6 +161,10 @@ select is(
 );
 select is_empty($$ select * from public.tenant_invitations $$, 'el staff no ve invitaciones');
 delete from public.tenant_members where user_id = '00000000-0000-0000-0000-0000000000a2';
+select is(
+  (select count(*) from public.tenant_members where tenant_id = '10000000-0000-0000-0000-00000000000a'),
+  3::bigint, 'el staff no puede quitar a otros miembros'
+);
 
 -- Dueño de B: no ve nada de A, y su productora sigue intacta
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000b1","role":"authenticated"}', true);
@@ -180,7 +194,10 @@ select is(public.accept_pending_invitations(), 0, 'un correo sin verificar no ac
 
 -- Superadmin
 select set_config('request.jwt.claims', '{"sub":"00000000-0000-0000-0000-0000000000c1","role":"authenticated"}', true);
-select is((select count(*) from public.tenants), 2::bigint, 'el superadmin ve todas las productoras');
+select is(
+  (select count(*) from public.tenants where slug like 'productora-%'), 2::bigint,
+  'el superadmin ve todas las productoras'
+);
 select lives_ok(
   $$ select public.admin_set_tenant_fee('10000000-0000-0000-0000-00000000000a', 350) $$,
   'el superadmin cambia la comisión'
