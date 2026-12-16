@@ -43,6 +43,26 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"events": {
+                  Row: {
+                    "created_at": string,"description": string,"ends_at": string | null,"flyer_path": string | null,"id": string,"slug": string,"starts_at": string,"status": string,"tenant_id": string,"title": string,"updated_at": string,"venue_address": string,"venue_name": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string,"ends_at"?: string | null,"flyer_path"?: string | null,"id"?: string,"slug": string,"starts_at": string,"status"?: string,"tenant_id": string,"title": string,"updated_at"?: string,"venue_address"?: string,"venue_name"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"ends_at"?: string | null,"flyer_path"?: string | null,"id"?: string,"slug"?: string,"starts_at"?: string,"status"?: string,"tenant_id"?: string,"title"?: string,"updated_at"?: string,"venue_address"?: string,"venue_name"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "events_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"platform_admins": {
                   Row: {
                     "created_at": string,"user_id": string

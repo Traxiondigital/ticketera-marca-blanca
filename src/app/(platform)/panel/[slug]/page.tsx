@@ -22,6 +22,10 @@ export default async function TenantPanelPage({ params }: PageProps<"/panel/[slu
           <span className={ui.h2}>Página pública</span>
           <span className={ui.muted}>{publicUrl.replace(/^https?:\/\//, "")}</span>
         </a>
+        <Link href={`/panel/${tenant.slug}/eventos`} className={`${ui.card} flex flex-col gap-1 hover:border-zinc-400`}>
+          <span className={ui.h2}>Eventos</span>
+          <span className={ui.muted}>Crea, edita y publica tus eventos</span>
+        </Link>
         <Link href={`/panel/${tenant.slug}/equipo`} className={`${ui.card} flex flex-col gap-1 hover:border-zinc-400`}>
           <span className={ui.h2}>Equipo</span>
           <span className={ui.muted}>Personas con acceso e invitaciones</span>

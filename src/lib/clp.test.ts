@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { assertClp, formatClp } from "./clp";
+import { assertClp, formatClp, parseClp } from "./clp";
 
 describe("assertClp", () => {
   it("acepta enteros no negativos", () => {
@@ -23,5 +23,20 @@ describe("formatClp", () => {
 
   it("rechaza montos con decimales", () => {
     expect(() => formatClp(99.9)).toThrow(RangeError);
+  });
+});
+
+describe("parseClp", () => {
+  it.each([
+    ["15000", 15000],
+    ["15.000", 15000],
+    ["$ 1.250.000", 1250000],
+    ["0", 0],
+  ])("%s → %d", (input, expected) => {
+    expect(parseClp(input)).toBe(expected);
+  });
+
+  it.each(["", "15,5", "15.00", "1.5000", "-100", "quince", "15000.5"])("rechaza %s", (input) => {
+    expect(parseClp(input)).toBeNull();
   });
 });

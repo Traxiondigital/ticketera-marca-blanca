@@ -21,3 +21,14 @@ const formatter = new Intl.NumberFormat(LOCALE, {
 export function formatClp(amount: number): string {
   return formatter.format(assertClp(amount));
 }
+
+/**
+ * Interpreta un monto escrito por una persona: "15000", "15.000" o "$ 15.000".
+ * Devuelve null si no es un entero en pesos (no se aceptan decimales).
+ */
+export function parseClp(value: string): number | null {
+  const cleaned = value.trim().replace(/^\$\s*/, "");
+  if (!/^(\d{1,3}(\.\d{3})+|\d+)$/.test(cleaned)) return null;
+  const amount = Number(cleaned.replaceAll(".", ""));
+  return Number.isSafeInteger(amount) ? amount : null;
+}

@@ -1,6 +1,6 @@
 "use client";
 
-import { useActionState, type ReactNode } from "react";
+import { startTransition, useActionState, type FormEvent, type ReactNode } from "react";
 import type { ActionState } from "@/lib/action-state";
 import { ui } from "./ui";
 
@@ -16,8 +16,16 @@ type Props = {
 export function ActionForm({ action, submitLabel, children, className, variant = "primary" }: Props) {
   const [state, formAction, pending] = useActionState(action, {});
 
+  // React vacía el formulario al terminar una acción. Enviándola a mano se conserva
+  // lo que la persona escribió, para que pueda corregir un error sin empezar de nuevo.
+  function handleSubmit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    const formData = new FormData(event.currentTarget);
+    startTransition(() => formAction(formData));
+  }
+
   return (
-    <form action={formAction} className={className ?? "flex flex-col gap-4"}>
+    <form action={formAction} onSubmit={handleSubmit} className={className ?? "flex flex-col gap-4"}>
       {children}
       <button type="submit" disabled={pending} className={variant === "primary" ? ui.button : ui.buttonSecondary}>
         {pending ? "Un momento…" : submitLabel}

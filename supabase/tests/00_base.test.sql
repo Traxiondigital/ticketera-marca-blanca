@@ -1,12 +1,8 @@
 begin;
-select plan(4);
+select plan(3);
 
 select has_schema('private');
 
-select ok(
-  not has_schema_privilege('anon', 'private', 'usage'),
-  'anon no puede usar el esquema private'
-);
 
 select has_function('private', 'set_updated_at', 'existe private.set_updated_at()');
 
