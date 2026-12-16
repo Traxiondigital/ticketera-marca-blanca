@@ -70,3 +70,28 @@ const eventDateFormatter = new Intl.DateTimeFormat(LOCALE, {
 export function formatEventDate(value: string | Date): string {
   return eventDateFormatter.format(new Date(value));
 }
+
+const longDateFormatter = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: TIME_ZONE,
+  weekday: "long",
+  day: "numeric",
+  month: "long",
+  year: "numeric",
+});
+
+const timeFormatter = new Intl.DateTimeFormat(LOCALE, {
+  timeZone: TIME_ZONE,
+  hour: "2-digit",
+  minute: "2-digit",
+  hourCycle: "h23",
+});
+
+/** Fecha larga para el público, en hora de Chile. Ej.: "sábado, 30 de enero de 2027". */
+export function formatLongDate(value: string | Date): string {
+  return longDateFormatter.format(new Date(value));
+}
+
+/** Hora en Chile. Ej.: "23:00". */
+export function formatTime(value: string | Date): string {
+  return timeFormatter.format(new Date(value));
+}

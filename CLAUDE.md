@@ -81,6 +81,27 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 - Supabase CLI: `supabase migration new` se queda esperando entrada en entornos sin terminal;
   crear el archivo de migración a mano con prefijo de fecha `YYYYMMDDHHMMSS_`.
 
+## Venta
+
+- **El dinero se calcula en la base de datos** (`reserve_order`, `private.platform_fee`). La interfaz
+  usa `src/lib/pricing.ts` solo para mostrar el total mientras se elige; ambos comparten casos de
+  prueba (`src/lib/pricing.test.ts` y `supabase/tests/04_orders.test.sql`). Si cambias uno, cambia el otro.
+- Comisión = subtotal × `fee_bps` × 1,19 (IVA), redondeada al peso. Con `pass_through` el comprador
+  la paga como "Cargo por servicio"; con `absorb` paga solo el subtotal. En ambos casos
+  `orders.platform_fee` es lo que irá como `marketplace_fee`.
+- `reserve_order` bloquea los ítems (`for update`, siempre en el mismo orden) y aparta stock por
+  15 minutos. Una orden ocupa stock si está pagada, o pendiente y sin vencer; no hace falta un
+  proceso que libere reservas vencidas.
+- Una etapa de preventa rige mientras le quede al menos una unidad: su cupo puede excederse como
+  máximo por una compra, a cambio de que el precio mostrado sea siempre el cobrado.
+- La venta cierra al terminar el evento (o 6 horas después del inicio si no tiene término).
+- Errores de negocio con códigos propios: `TK001` sin stock, `TK002` cambió el precio,
+  `TK003` datos inválidos, `TK004` venta cerrada.
+- Sitio público (host de la productora): `/` eventos, `/e/<slug>` evento y compra, `/orden/<id>` resumen.
+  Las órdenes no son legibles por la API; el resumen sale de `get_order_summary` con el id (aleatorio).
+- `tests/db/` tiene pruebas con conexiones en paralelo (sobreventa); corren con `npm run db:test`.
+- Pendiente (Fase 8): límite de reservas por IP o correo para que nadie acapare stock sin pagar.
+
 ## Decisiones tomadas
 
 | Decisión | Detalle |
@@ -109,4 +130,5 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 - [x] Fase 1: productoras con RLS, enrutamiento por host, login de staff, equipo e invitaciones, superadmin mínimo
 - [ ] Fase 2: conexión Mercado Pago (OAuth) — depende de 0.3
 - [x] Fase 3: panel de eventos (eventos, flyers, entradas, mesas VIP, etapas de preventa)
-- [ ] Fase 4: página pública del evento y checkout
+- [x] 4.1 y 4.2: órdenes, comisión, reserva de stock, página pública del evento y reserva
+- [ ] 4.3 Preferencia de pago y páginas de retorno — depende de 0.3
