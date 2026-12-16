@@ -9,6 +9,7 @@ import { flyerUrl } from "@/lib/flyers";
 import { createSessionClient } from "@/lib/supabase/server";
 import { deleteEvent, setEventStatus, updateEvent, uploadFlyer } from "../actions";
 import { EventFields, EventStatusBadge } from "../event-fields";
+import { SellablesSection } from "./sellables-section";
 
 export const metadata: Metadata = { title: "Evento" };
 
@@ -71,6 +72,8 @@ export default async function EventPage({ params }: PageProps<"/panel/[slug]/eve
           )}
         </section>
       ) : null}
+
+      <SellablesSection slug={tenant.slug} tenantId={tenant.id} eventId={event.id} canEdit={canEdit && !cancelled} />
 
       <section className={`${ui.card} flex flex-col gap-4`}>
         <h2 className={ui.h2}>Flyer</h2>

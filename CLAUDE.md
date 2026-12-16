@@ -66,6 +66,21 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 - `supabase/seed.sql` carga datos de ejemplo solo en local (superadmin `superadmin@local.test`, productora `demo`).
 - Las funciones nuevas no son ejecutables por `anon` ni `authenticated` salvo que se otorgue a propósito.
 
+## Eventos y catálogo
+
+- `events` → `sellables` (entrada `ticket` o mesa `table`) → `price_tiers` (etapas de preventa).
+  Todas llevan `tenant_id` y claves foráneas compuestas para que nada cruce productoras.
+- Una mesa se vende completa: `units_per_purchase` es su capacidad y la cantidad de QR que emite.
+- **Regla de precio** (la implementa el checkout en la Fase 4): rige la primera etapa, por
+  `sort_order`, que esté dentro de su ventana y tenga cupo; si no hay, el precio normal.
+- Público: solo eventos `published` de productoras activas, con sus ítems activos.
+  Dueño y administrador editan; el staff es de solo lectura.
+- Flyers: bucket público `flyers`, ruta `<tenant_id>/<event_id>/<archivo>`, máx. 4 MB (JPG, PNG, WebP).
+- Fechas: usar `src/lib/datetime.ts` (entrada y salida en hora de Chile, guardado en UTC).
+- Formularios: usar `ActionForm`, que conserva lo escrito cuando la acción devuelve un error.
+- Supabase CLI: `supabase migration new` se queda esperando entrada en entornos sin terminal;
+  crear el archivo de migración a mano con prefijo de fecha `YYYYMMDDHHMMSS_`.
+
 ## Decisiones tomadas
 
 | Decisión | Detalle |
@@ -91,4 +106,5 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 - [x] 0.1 Repo base: Next.js, lint, Vitest, configuración de marca, `.env.example`
 - [x] 0.2 Supabase local, migración base, pgTAP, CI en GitHub Actions
 - [ ] 0.3 Validación de Mercado Pago en sandbox (punto de control con el dueño del producto) — **pendiente: faltan la aplicación y las cuentas de prueba**
+- [x] Fase 3: panel de eventos (eventos, flyers, entradas, mesas VIP, etapas de preventa)
 - [x] Fase 1: productoras con RLS, enrutamiento por host, login de staff, equipo e invitaciones, superadmin mínimo

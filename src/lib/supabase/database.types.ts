@@ -77,6 +77,58 @@ isOneToOne: false
                   Relationships: [
                     
                   ]
+                },"price_tiers": {
+                  Row: {
+                    "created_at": string,"ends_at": string | null,"id": string,"name": string,"price": number,"quota": number | null,"sellable_id": string,"sort_order": number,"starts_at": string | null,"tenant_id": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"ends_at"?: string | null,"id"?: string,"name": string,"price": number,"quota"?: number | null,"sellable_id": string,"sort_order"?: number,"starts_at"?: string | null,"tenant_id": string
+                  }
+                  Update: {
+                    "created_at"?: string,"ends_at"?: string | null,"id"?: string,"name"?: string,"price"?: number,"quota"?: number | null,"sellable_id"?: string,"sort_order"?: number,"starts_at"?: string | null,"tenant_id"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "price_tiers_sellable_id_tenant_id_fkey"
+      columns: ["sellable_id","tenant_id"]
+isOneToOne: false
+      referencedRelation: "sellables"
+      referencedColumns: ["id","tenant_id"]
+    },{
+      foreignKeyName: "price_tiers_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
+                },"sellables": {
+                  Row: {
+                    "created_at": string,"description": string,"event_id": string | null,"id": string,"is_active": boolean,"kind": string,"max_per_order": number,"name": string,"price": number,"sort_order": number,"stock": number,"tenant_id": string,"units_per_purchase": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "created_at"?: string,"description"?: string,"event_id"?: string | null,"id"?: string,"is_active"?: boolean,"kind": string,"max_per_order"?: number,"name": string,"price": number,"sort_order"?: number,"stock": number,"tenant_id": string,"units_per_purchase"?: number,"updated_at"?: string
+                  }
+                  Update: {
+                    "created_at"?: string,"description"?: string,"event_id"?: string | null,"id"?: string,"is_active"?: boolean,"kind"?: string,"max_per_order"?: number,"name"?: string,"price"?: number,"sort_order"?: number,"stock"?: number,"tenant_id"?: string,"units_per_purchase"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "sellables_event_id_tenant_id_fkey"
+      columns: ["event_id","tenant_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id","tenant_id"]
+    },{
+      foreignKeyName: "sellables_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"tenant_domains": {
                   Row: {
                     "created_at": string,"hostname": string,"id": string,"tenant_id": string,"verified_at": string | null
