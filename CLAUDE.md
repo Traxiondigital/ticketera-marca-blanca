@@ -116,6 +116,16 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 | Confirmación de pago | El webhook solo avisa: el pago siempre se confirma consultando la API de Mercado Pago |
 | Devoluciones | Reparto proporcional entre productora y plataforma |
 
+## Mercado Pago
+
+- Checkout Pro sobre la **API de Orders** (`POST /v1/orders` con `marketplace_fee`); la API de
+  Preferencias está anunciada como descontinuada. Detalle y fuentes en `docs/mercadopago.md`.
+- La firma del webhook se valida con el `WebhookSignatureValidator` del SDK oficial
+  (`src/lib/mercadopago/webhook-signature.ts`); no reimplementar la plantilla.
+- Los tokens de terceros se cifran con `src/lib/crypto/secretbox.ts` (AES-256-GCM).
+- `/api/mp-sandbox/*` es un banco de pruebas temporal (solo existe con `MP_SANDBOX_KEY`);
+  se elimina al cerrar la Fase 0.3.
+
 ## Riesgos abiertos (se resuelven en el paso 0.3, en sandbox)
 
 1. Si Split 1:1 permite pagar con tarjeta (la guía dice "dinero en cuenta"). Si no, se detiene el proyecto y se replantea.
@@ -126,7 +136,7 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 
 - [x] 0.1 Repo base: Next.js, lint, Vitest, configuración de marca, `.env.example`
 - [x] 0.2 Supabase local, migración base, pgTAP, CI en GitHub Actions
-- [ ] 0.3 Validación de Mercado Pago en sandbox (punto de control con el dueño del producto) — **pendiente: faltan la aplicación y las cuentas de prueba**
+- [ ] 0.3 Validación de Mercado Pago en sandbox (punto de control con el dueño del producto) — banco de pruebas listo en `/api/mp-sandbox/*`; **pendiente: ejecutar la prueba y anotar resultados en `docs/mercadopago.md`**
 - [x] Fase 1: productoras con RLS, enrutamiento por host, login de staff, equipo e invitaciones, superadmin mínimo
 - [ ] Fase 2: conexión Mercado Pago (OAuth) — depende de 0.3
 - [x] Fase 3: panel de eventos (eventos, flyers, entradas, mesas VIP, etapas de preventa)
