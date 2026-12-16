@@ -32,11 +32,23 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 - **No sobre-diseñar**: el MVP es solo eventos. El modelo usa "ítems vendibles" (`sellables`) para
   poder reutilizarse después, pero no se construye nada de otros rubros.
 
+## Enrutamiento por host
+
+- `src/proxy.ts` decide por host (`src/lib/tenancy/host.ts`): el dominio raíz es la plataforma
+  (panel, superadmin, login, con sesión); un subdominio o dominio propio es una productora y se
+  reescribe a `/t/<clave>/...` (sin sesión: el comprador es invitado).
+- La marca de la productora se resuelve con `resolveTenantBrand` (caché de minutos, RPC `resolve_tenant`).
+- Next.js 16 con Cache Components: todo lo que lea cookies, host o `params` va detrás de `<Suspense>`.
+  Una productora inexistente muestra la página de "no encontrada" pero responde 200 (se transmite
+  después del cascarón); pendiente de revisar en la Fase 8 si se quiere un 404 real.
+- En local: `http://localhost:3000` es la plataforma y `http://demo.localhost:3000` la productora de ejemplo.
+
 ## Base de datos
 
 - Migraciones en `supabase/migrations/` (crear con `npx supabase migration new <nombre>`); nunca editar una ya aplicada.
 - Pruebas pgTAP en `supabase/tests/`. Cada política RLS lleva su prueba de aislamiento entre dos tenants.
 - Funciones internas en el esquema `private` (no expuesto por la API), con `set search_path = ''`.
+- `supabase/seed.sql` carga datos de ejemplo solo en local (superadmin `superadmin@local.test`, productora `demo`).
 - Las funciones nuevas no son ejecutables por `anon` ni `authenticated` salvo que se otorgue a propósito.
 
 ## Decisiones tomadas
