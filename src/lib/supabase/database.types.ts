@@ -63,6 +63,64 @@ isOneToOne: false
       referencedColumns: ["id"]
     }
                   ]
+                },"order_items": {
+                  Row: {
+                    "id": string,"kind": string,"line_total": number,"name": string,"order_id": string,"price_tier_id": string | null,"quantity": number,"sellable_id": string,"tenant_id": string,"unit_price": number,"units_per_purchase": number
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "id"?: string,"kind": string,"line_total": number,"name": string,"order_id": string,"price_tier_id"?: string | null,"quantity": number,"sellable_id": string,"tenant_id": string,"unit_price": number,"units_per_purchase": number
+                  }
+                  Update: {
+                    "id"?: string,"kind"?: string,"line_total"?: number,"name"?: string,"order_id"?: string,"price_tier_id"?: string | null,"quantity"?: number,"sellable_id"?: string,"tenant_id"?: string,"unit_price"?: number,"units_per_purchase"?: number
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "order_items_order_id_tenant_id_fkey"
+      columns: ["order_id","tenant_id"]
+isOneToOne: false
+      referencedRelation: "orders"
+      referencedColumns: ["id","tenant_id"]
+    },{
+      foreignKeyName: "order_items_price_tier_id_fkey"
+      columns: ["price_tier_id"]
+isOneToOne: false
+      referencedRelation: "price_tiers"
+      referencedColumns: ["id"]
+    },{
+      foreignKeyName: "order_items_sellable_id_tenant_id_fkey"
+      columns: ["sellable_id","tenant_id"]
+isOneToOne: false
+      referencedRelation: "sellables"
+      referencedColumns: ["id","tenant_id"]
+    }
+                  ]
+                },"orders": {
+                  Row: {
+                    "buyer_email": string,"buyer_name": string,"buyer_phone": string,"created_at": string,"event_id": string,"expires_at": string | null,"fee_bps": number,"id": string,"paid_at": string | null,"platform_fee": number,"service_fee": number,"service_fee_mode": string,"source": string,"status": string,"subtotal": number,"tenant_id": string,"total": number,"updated_at": string
+                  }
+                  ComputedFields: never
+                  Insert: {
+                    "buyer_email": string,"buyer_name": string,"buyer_phone"?: string,"created_at"?: string,"event_id": string,"expires_at"?: string | null,"fee_bps": number,"id"?: string,"paid_at"?: string | null,"platform_fee": number,"service_fee": number,"service_fee_mode": string,"source"?: string,"status"?: string,"subtotal": number,"tenant_id": string,"total": number,"updated_at"?: string
+                  }
+                  Update: {
+                    "buyer_email"?: string,"buyer_name"?: string,"buyer_phone"?: string,"created_at"?: string,"event_id"?: string,"expires_at"?: string | null,"fee_bps"?: number,"id"?: string,"paid_at"?: string | null,"platform_fee"?: number,"service_fee"?: number,"service_fee_mode"?: string,"source"?: string,"status"?: string,"subtotal"?: number,"tenant_id"?: string,"total"?: number,"updated_at"?: string
+                  }
+                  Relationships: [
+                    {
+      foreignKeyName: "orders_event_id_tenant_id_fkey"
+      columns: ["event_id","tenant_id"]
+isOneToOne: false
+      referencedRelation: "events"
+      referencedColumns: ["id","tenant_id"]
+    },{
+      foreignKeyName: "orders_tenant_id_fkey"
+      columns: ["tenant_id"]
+isOneToOne: false
+      referencedRelation: "tenants"
+      referencedColumns: ["id"]
+    }
+                  ]
                 },"platform_admins": {
                   Row: {
                     "created_at": string,"user_id": string
@@ -221,6 +279,12 @@ isOneToOne: false
 "admin_set_tenant_status":
 { Args: { "p_status": string,"p_tenant_id": string }; Returns: undefined
                            },
+"get_event_offer":
+{ Args: { "p_event_id": string }; Returns: Json
+                           },
+"get_order_summary":
+{ Args: { "p_order_id": string }; Returns: Json
+                           },
 "invite_member":
 { Args: { "p_email": string,"p_role": string,"p_tenant_id": string }; Returns: string
                            },
@@ -228,6 +292,9 @@ isOneToOne: false
 { Args: { "p_tenant_id": string }; Returns: {
               "created_at": string,"email": string,"role": string,"user_id": string
             }[]
+                           },
+"reserve_order":
+{ Args: { "p_buyer_email": string,"p_buyer_name": string,"p_buyer_phone": string,"p_event_id": string,"p_expected_total"?: number,"p_items": Json }; Returns: Json
                            },
 "resolve_tenant":
 { Args: { "p_hostname"?: string,"p_slug"?: string }; Returns: {

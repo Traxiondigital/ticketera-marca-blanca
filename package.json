@@ -13,7 +13,7 @@
     "db:start": "supabase db start",
     "db:stop": "supabase stop",
     "db:reset": "supabase db reset",
-    "db:test": "supabase test db",
+    "db:test": "supabase test db && vitest run --config vitest.db.config.mts",
     "db:types": "supabase gen types typescript --local > src/lib/supabase/database.types.ts"
   },
   "dependencies": {
@@ -27,10 +27,12 @@
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^22.20.8",
+    "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^10",
     "eslint-config-next": "16.5.2",
+    "pg": "^8.23.1",
     "supabase": "^3.6.0",
     "tailwindcss": "4.3.3",
     "typescript": "^5",

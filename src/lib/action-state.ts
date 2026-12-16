@@ -11,7 +11,8 @@ type DbError = { code?: string; message: string };
 export function dbErrorMessage(error: DbError): string {
   const fromPostgres = /^(permission denied|new row violates|duplicate key|null value|invalid input)/i.test(error.message);
 
-  if (!fromPostgres && ["42501", "23505", "P0002"].includes(error.code ?? "")) {
+  // TKxxx: errores de negocio de la venta (sin stock, cambió el precio, datos inválidos, venta cerrada).
+  if (!fromPostgres && (["42501", "23505", "P0002"].includes(error.code ?? "") || error.code?.startsWith("TK"))) {
     return error.message;
   }
   switch (error.code) {
@@ -19,6 +20,8 @@ export function dbErrorMessage(error: DbError): string {
       return "No tienes permiso para hacer esto.";
     case "23505":
       return "Ya existe un registro con esos datos.";
+    case "23503":
+      return "No se puede eliminar porque ya tiene ventas asociadas.";
     case "23514":
     case "22P02":
       return "Revisa los datos ingresados.";

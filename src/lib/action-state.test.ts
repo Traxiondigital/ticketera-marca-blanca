@@ -11,6 +11,16 @@ describe("dbErrorMessage", () => {
     );
   });
 
+  it("muestra los errores de negocio de la venta", () => {
+    expect(dbErrorMessage({ code: "TK001", message: "Solo quedan 3 de «General»." })).toBe("Solo quedan 3 de «General».");
+  });
+
+  it("explica por qué no se puede eliminar algo con ventas", () => {
+    expect(dbErrorMessage({ code: "23503", message: "update or delete on table violates foreign key" })).toBe(
+      "No se puede eliminar porque ya tiene ventas asociadas.",
+    );
+  });
+
   it("no filtra mensajes internos de Postgres", () => {
     expect(dbErrorMessage({ code: "42501", message: "permission denied for table tenants" })).toBe(
       "No tienes permiso para hacer esto.",
