@@ -17,6 +17,7 @@ npm run dev
 npm run lint
 npm run typecheck
 npm run test
+npm run db:start && npm run db:test   # requiere Docker
 ```
 
 Las decisiones del proyecto y sus reglas están en `CLAUDE.md`.

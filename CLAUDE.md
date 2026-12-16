@@ -11,6 +11,8 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 - `npm run dev` — servidor local
 - `npm run lint` · `npm run typecheck` · `npm run test` — deben pasar antes de cada commit
 - `npm run build` — build de producción
+- `npm run db:start` · `npm run db:test` — base de datos local (requiere Docker) y pruebas pgTAP
+- `npm run db:reset` — recrea la base local aplicando todas las migraciones
 
 ## Reglas que no se rompen
 
@@ -29,6 +31,13 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 - **Un commit por paso** del plan, con lint, tipos y tests en verde.
 - **No sobre-diseñar**: el MVP es solo eventos. El modelo usa "ítems vendibles" (`sellables`) para
   poder reutilizarse después, pero no se construye nada de otros rubros.
+
+## Base de datos
+
+- Migraciones en `supabase/migrations/` (crear con `npx supabase migration new <nombre>`); nunca editar una ya aplicada.
+- Pruebas pgTAP en `supabase/tests/`. Cada política RLS lleva su prueba de aislamiento entre dos tenants.
+- Funciones internas en el esquema `private` (no expuesto por la API), con `set search_path = ''`.
+- Las funciones nuevas no son ejecutables por `anon` ni `authenticated` salvo que se otorgue a propósito.
 
 ## Decisiones tomadas
 
@@ -53,5 +62,5 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 ## Estado
 
 - [x] 0.1 Repo base: Next.js, lint, Vitest, configuración de marca, `.env.example`
-- [ ] 0.2 Supabase, migración base, pgTAP, CI
+- [x] 0.2 Supabase local, migración base, pgTAP, CI en GitHub Actions
 - [ ] 0.3 Validación de Mercado Pago en sandbox (punto de control con el dueño del producto)
