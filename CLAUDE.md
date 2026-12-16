@@ -107,7 +107,7 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 | Decisión | Detalle |
 |---|---|
 | Stack | Next.js (App Router) + TypeScript + Tailwind en Vercel; Supabase con RLS; Resend para correo; Vitest para tests |
-| Cobro | Split de Pagos 1:1 de Mercado Pago: OAuth por productora y Checkout Pro vía **Preferences API** con `marketplace_fee`, creando la preferencia con el access token del vendedor |
+| Cobro | Split de Pagos 1:1 de Mercado Pago: OAuth por productora y Checkout Pro vía **API de Orders** con `marketplace_fee`, creando la order con el access token del vendedor (por confirmar en 0.3) |
 | Comisión | 4% + IVA por defecto, configurable por productora (`fee_bps`) |
 | Cargo por servicio | Interruptor por productora: absorber o traspasar al comprador como línea "Cargo por servicio" igual a la comisión |
 | Comprador | Compra como invitado (nombre, correo, teléfono), sin cuenta; "mis entradas" con enlace mágico; entradas al portador |
