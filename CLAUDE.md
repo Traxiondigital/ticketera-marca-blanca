@@ -106,5 +106,7 @@ una comisión por venta (`marketplace_fee`). El MVP cubre solo eventos.
 - [x] 0.1 Repo base: Next.js, lint, Vitest, configuración de marca, `.env.example`
 - [x] 0.2 Supabase local, migración base, pgTAP, CI en GitHub Actions
 - [ ] 0.3 Validación de Mercado Pago en sandbox (punto de control con el dueño del producto) — **pendiente: faltan la aplicación y las cuentas de prueba**
-- [x] Fase 3: panel de eventos (eventos, flyers, entradas, mesas VIP, etapas de preventa)
 - [x] Fase 1: productoras con RLS, enrutamiento por host, login de staff, equipo e invitaciones, superadmin mínimo
+- [ ] Fase 2: conexión Mercado Pago (OAuth) — depende de 0.3
+- [x] Fase 3: panel de eventos (eventos, flyers, entradas, mesas VIP, etapas de preventa)
+- [ ] Fase 4: página pública del evento y checkout
